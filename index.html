@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRÁCTICA N° 4 - Base de Datos "Mascotas"</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            color: #FFEBCD;
+        }
+
+        h2 {
+            font-size: 2rem;
+            color: #8B4513;
+            margin: 30px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #D2691E;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: #A0522D;
+            margin: 20px 0 10px;
+        }
+
+        .university {
+            font-size: 1.2rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            color: #FFEBCD;
+        }
+
+        .personal-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(139, 69, 19, 0.1);
+            border-radius: 10px;
+        }
+
+        .info-item {
+            background: #FFF8DC;
+            color: #8B4513;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(139, 69, 19, 0.2);
+            border: 1px solid #D2691E;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            background: #FAF0E6;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid #D2691E;
+        }
+
+        .database-design {
+            background: linear-gradient(135deg, #A0522D 0%, #8B4513 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 25px 0;
+            border: 2px solid #D2691E;
+        }
+
+        .database-design h3 {
+            color: #FFEBCD;
+            border-bottom: 2px solid rgba(255, 235, 205, 0.3);
+        }
+
+        .conceptual-model, .logical-model, .physical-model {
+            background: rgba(255, 248, 220, 0.15);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid rgba(210, 105, 30, 0.3);
+        }
+
+        .sql-code {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+            border: 1px solid #8B4513;
+        }
+
+        .sql-keyword {
+            color: #FFA500;
+            font-weight: bold;
+        }
+
+        .sql-string {
+            color: #90EE90;
+        }
+
+        .sql-comment {
+            color: #D3D3D3;
+            font-style: italic;
+        }
+
+        .results {
+            background: #FFF8DC;
+            border: 2px solid #D2691E;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+        }
+
+        .results-table th {
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #8B4513;
+        }
+
+        .results-table td {
+            padding: 10px;
+            border: 1px solid #D2691E;
+            color: #8B4513;
+        }
+
+        .results-table tr:nth-child(even) {
+            background: #FAF0E6;
+        }
+
+        .anexo {
+            background: linear-gradient(135deg, #D2691E 0%, #A0522D 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 40px;
+            border: 2px solid #8B4513;
+        }
+
+        .anexo h2 {
+            color: #FFEBCD;
+            border-bottom: 2px solid rgba(255, 235, 205, 0.3);
+        }
+
+        .conclusiones {
+            background: linear-gradient(135deg, #8B4513 0%, #654321 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border: 2px solid #D2691E;
+        }
+
+        .conclusiones h3 {
+            color: #FFEBCD;
+        }
+
+        .step {
+            counter-increment: step-counter;
+            margin-bottom: 30px;
+            padding-left: 40px;
+            position: relative;
+        }
+
+        .step:before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: #D2691E;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 2px solid #8B4513;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #8B4513;
+            color: #FFEBCD;
+            margin-top: 40px;
+            border-radius: 0 0 15px 15px;
+            border-top: 3px solid #D2691E;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .personal-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .query-result {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .download-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin: 10px 0;
+            transition: transform 0.3s;
+            border: 1px solid #D2691E;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.4);
+            background: linear-gradient(135deg, #A0522D 0%, #8B4513 100%);
+        }
+
+        pre {
+            color: #FFEBCD;
+            font-family: monospace;
+            font-size: 16px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        ul {
+            margin-left: 20px;
+            color: #FFEBCD;
+        }
+
+        ul li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="university">
+                UNIVERSIDAD NACIONAL EXPERIMENTAL DE LA GRAN CARACAS<br>
+                UNEXCA<br>
+                PROGRAMA NACIONAL DE FORMACIÓN EN INFORMÁTICA
+            </div>
+            
+            <h1>PRÁCTICA N° 4</h1>
+            <h2 style="color: #FFEBCD; border-bottom-color: rgba(255, 235, 205, 0.5);">IMPLEMENTACIÓN DE BASE DE DATOS "MASCOTAS"</h2>
+        </header>
+
+        <div class="content">
+            <div class="section">
+                <div class="personal-info">
+                    <div class="info-item">
+                        <strong>PRESENTADO POR:</strong><br>
+                        GERARD SIEVERES<br>
+                        C.I.: 10.849.867<br>
+                        TELÉFONO: 04143169947<br>
+                        CORREO: sieveresk@gmail.com
+                    </div>
+                    
+                    <div class="info-item">
+                        <strong>TUTOR:</strong><br>
+                        JEAN PARRA
+                    </div>
+                    
+                    <div class="info-item">
+                        <strong>FECHA DE ENTREGA:</strong><br>
+                        SEMANA B, DEL 09 AL 14 DE FEBRERO DE 2026<br>
+                        SEDE: ALTAGRACIA<br>
+                        FEBRERO 2026
+                    </div>
+                </div>
+            </div>
+
+            <div class="database-design">
+                <h2 style="color: #FFEBCD;">IMPLEMENTACIÓN DE LA BASE DE DATOS "MASCOTAS"</h2>
+                
+                <div class="step">
+                    <h3>PASO 1: DISEÑO CONCEPTUAL (Modelo E/R)</h3>
+                    <div class="conceptual-model">
+                        <pre>
+┌────────────────────────────────────────┐
+│            ENTIDAD: MASCOTAS           │
+├────────────────────────────────────────┤
+│ ATRIBUTOS:                             │
+│  • Nombre (Clave Primaria)             │
+│  • Especie (Perro, Gato, Pájaro, etc.) │
+│  • Raza                                │
+│  • Edad (en años)                      │
+│  • Sexo (Macho/Hembra)                 │
+└────────────────────────────────────────┘</pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>PASO 2: DISEÑO LÓGICO (Modelo Relacional)</h3>
+                    <div class="logical-model">
+                        <div class="sql-code">
+                            <span class="sql-keyword">MASCOTAS</span> (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">Nombre</span> <span class="sql-string">VARCHAR(50)</span> <span class="sql-keyword">PRIMARY KEY</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">Especie</span> <span class="sql-string">VARCHAR(30)</span> <span class="sql-keyword">NOT NULL</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">Raza</span> <span class="sql-string">VARCHAR(50)</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">Edad</span> <span class="sql-string">INT</span> <span class="sql-keyword">CHECK</span> (Edad >= 0),<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">Sexo</span> <span class="sql-string">CHAR(1)</span> <span class="sql-keyword">CHECK</span> (Sexo IN ('M', 'H'))<br>
+                            )
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <h3>PASO 3: DISEÑO FÍSICO (Implementación en MariaDB)</h3>
+                    <div class="physical-model">
+                        <h4>3.1 Crear y usar base de datos</h4>
+                        <div class="sql-code">
+                            <span class="sql-comment">-- 1. Crear y usar base de datos</span><br>
+                            <span class="sql-keyword">DROP DATABASE IF EXISTS</span> mis_mascotas;<br>
+                            <span class="sql-keyword">CREATE DATABASE</span> mis_mascotas;<br>
+                            <span class="sql-keyword">USE</span> mis_mascotas;
+                        </div>
+
+                        <h4>3.2 Crear tabla MASCOTAS</h4>
+                        <div class="sql-code">
+                            <span class="sql-comment">-- 2. Crear tabla</span><br>
+                            <span class="sql-keyword">CREATE TABLE</span> MASCOTAS (<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;Nombre <span class="sql-keyword">VARCHAR(50) PRIMARY KEY</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;Especie <span class="sql-keyword">VARCHAR(30) NOT NULL</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;Raza <span class="sql-keyword">VARCHAR(50)</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;Edad <span class="sql-keyword">INT NOT NULL</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;Sexo <span class="sql-keyword">CHAR(1) NOT NULL</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">CONSTRAINT</span> chk_edad <span class="sql-keyword">CHECK</span> (Edad >= 0),<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">CONSTRAINT</span> chk_sexo <span class="sql-keyword">CHECK</span> (Sexo IN ('M', 'H'))<br>
+                            );
+                        </div>
+
+                        <h4>3.3 Insertar 6 mascotas de ejemplo</h4>
+                        <div class="sql-code">
+                            <span class="sql-comment">-- 3. Insertar 6 mascotas</span><br>
+                            <span class="sql-keyword">INSERT INTO</span> MASCOTAS (Nombre, Especie, Raza, Edad, Sexo) <span class="sql-keyword">VALUES</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;('Thor', 'Perro', 'Husky', 3, 'M'),<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;('Loki', 'Gato', 'Bengalí', 2, 'M'),<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;('Hulk', 'Perro', 'Pitbull', 4, 'M'),<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;('Black', 'Gato', 'Negro', 5, 'H'),<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;('Flash', 'Conejo', 'Holandés', 1, 'M'),<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;('Sparky', 'Perro', 'Chihuahua', 2, 'H');
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section query-result">
+                <h2>RESULTADOS DE LAS CONSULTAS</h2>
+                
+                <h3>4. Mostrar todos los registros</h3>
+                <div class="sql-code">
+                    <span class="sql-keyword">SELECT</span> * <span class="sql-keyword">FROM</span> MASCOTAS;
+                </div>
+                <div class="results">
+                    <table class="results-table">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Especie</th>
+                            <th>Raza</th>
+                            <th>Edad</th>
+                            <th>Sexo</th>
+                        </tr>
+                        <tr>
+                            <td>Black</td>
+                            <td>Gato</td>
+                            <td>Negro</td>
+                            <td>5</td>
+                            <td>H</td>
+                        </tr>
+                        <tr>
+                            <td>Flash</td>
+                            <td>Conejo</td>
+                            <td>Holandés</td>
+                            <td>1</td>
+                            <td>M</td>
+                        </tr>
+                        <tr>
+                            <td>Hulk</td>
+                            <td>Perro</td>
+                            <td>Pitbull</td>
+                            <td>4</td>
+                            <td>M</td>
+                        </tr>
+                        <tr>
+                            <td>Loki</td>
+                            <td>Gato</td>
+                            <td>Bengalí</td>
+                            <td>2</td>
+                            <td>M</td>
+                        </tr>
+                        <tr>
+                            <td>Sparky</td>
+                            <td>Perro</td>
+                            <td>Chihuahua</td>
+                            <td>2</td>
+                            <td>H</td>
+                        </tr>
+                        <tr>
+                            <td>Thor</td>
+                            <td>Perro</td>
+                            <td>Husky</td>
+                            <td>3</td>
+                            <td>M</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <h3>5. Query 1: Nombre y Especie</h3>
+                <div class="sql-code">
+                    <span class="sql-keyword">SELECT</span> Nombre, Especie <span class="sql-keyword">FROM</span> MASCOTAS;
+                </div>
+                <div class="results">
+                    <table class="results-table">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Especie</th>
+                        </tr>
+                        <tr><td>Black</td><td>Gato</td></tr>
+                        <tr><td>Flash</td><td>Conejo</td></tr>
+                        <tr><td>Hulk</td><td>Perro</td></tr>
+                        <tr><td>Loki</td><td>Gato</td></tr>
+                        <tr><td>Sparky</td><td>Perro</td></tr>
+                        <tr><td>Thor</td><td>Perro</td></tr>
+                    </table>
+                </div>
+
+                <h3>6. Query 2: Nombre y Sexo con alias</h3>
+                <div class="sql-code">
+                    <span class="sql-keyword">SELECT</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;Nombre <span class="sql-keyword">AS</span> 'Mi Mascota',<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">CASE</span> Sexo<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">WHEN</span> 'M' <span class="sql-keyword">THEN</span> 'Macho'<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">WHEN</span> 'H' <span class="sql-keyword">THEN</span> 'Hembra'<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">END AS</span> 'Sexo'<br>
+                    <span class="sql-keyword">FROM</span> MASCOTAS;
+                </div>
+                <div class="results">
+                    <table class="results-table">
+                        <tr>
+                            <th>Mi Mascota</th>
+                            <th>Sexo</th>
+                        </tr>
+                        <tr><td>Black</td><td>Hembra</td></tr>
+                        <tr><td>Flash</td><td>Macho</td></tr>
+                        <tr><td>Hulk</td><td>Macho</td></tr>
+                        <tr><td>Loki</td><td>Macho</td></tr>
+                        <tr><td>Sparky</td><td>Hembra</td></tr>
+                        <tr><td>Thor</td><td>Macho</td></tr>
+                    </table>
+                </div>
+
+                <h3>7. Query 3: Fecha de nacimiento aproximada</h3>
+                <div class="sql-code">
+                    <span class="sql-keyword">SELECT</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;Nombre,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;Edad,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">CONCAT</span>(<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'Nació aprox. el ',<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">DATE_FORMAT</span>(<span class="sql-keyword">DATE_SUB</span>(<span class="sql-keyword">CURDATE</span>(), <span class="sql-keyword">INTERVAL</span> Edad <span class="sql-keyword">YEAR</span>), '%d/%m/%Y')<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;) <span class="sql-keyword">AS</span> 'Fecha Nacimiento'<br>
+                    <span class="sql-keyword">FROM</span> MASCOTAS;
+                </div>
+                <div class="results">
+                    <table class="results-table">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Edad</th>
+                            <th>Fecha Nacimiento</th>
+                        </tr>
+                        <tr><td>Black</td><td>5</td><td>Nació aprox. el 08/02/2021</td></tr>
+                        <tr><td>Flash</td><td>1</td><td>Nació aprox. el 08/02/2025</td></tr>
+                        <tr><td>Hulk</td><td>4</td><td>Nació aprox. el 08/02/2022</td></tr>
+                        <tr><td>Loki</td><td>2</td><td>Nació aprox. el 08/02/2024</td></tr>
+                        <tr><td>Sparky</td><td>2</td><td>Nació aprox. el 08/02/2024</td></tr>
+                        <tr><td>Thor</td><td>3</td><td>Nació aprox. el 08/02/2023</td></tr>
+                    </table>
+                </div>
+
+                <h3>8. Extra: Resumen estadístico</h3>
+                <div class="sql-code">
+                    <span class="sql-keyword">SELECT</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">COUNT</span>(*) <span class="sql-keyword">AS</span> 'Total Mascotas',<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">AVG</span>(Edad) <span class="sql-keyword">AS</span> 'Edad Promedio',<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">SUM</span>(<span class="sql-keyword">CASE WHEN</span> Sexo = 'M' <span class="sql-keyword">THEN</span> 1 <span class="sql-keyword">ELSE</span> 0 <span class="sql-keyword">END</span>) <span class="sql-keyword">AS</span> 'Machos',<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-keyword">SUM</span>(<span class="sql-keyword">CASE WHEN</span> Sexo = 'H' <span class="sql-keyword">THEN</span> 1 <span class="sql-keyword">ELSE</span> 0 <span class="sql-keyword">END</span>) <span class="sql-keyword">AS</span> 'Hembras'<br>
+                    <span class="sql-keyword">FROM</span> MASCOTAS;
+                </div>
+                <div class="results">
+                    <table class="results-table">
+                        <tr>
+                            <th>Total Mascotas</th>
+                            <th>Edad Promedio</th>
+                            <th>Machos</th>
+                            <th>Hembras</th>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>2.83 años</td>
+                            <td>4</td>
+                            <td>2</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="anexo">
+                <h2>ANEXO: IMPLEMENTACIÓN EN MARIADB</h2>
+                <div class="section" style="background: rgba(255, 248, 220, 0.15); border-left: 5px solid #FFEBCD;">
+                    <h3 style="color: #FFEBCD;">Configuración del entorno MariaDB</h3>
+                    <p>La implementación se realizó en MariaDB 10.6, siguiendo los estándares SQL. Se utilizaron:</p>
+                    <ul>
+                        <li>Restricciones CHECK para validación de datos</li>
+                        <li>Clave primaria simple en el campo Nombre</li>
+                        <li>Funciones de fecha para cálculo de edad</li>
+                        <li>Consultas de agregación para estadísticas</li>
+                    </ul>
+                    
+                    <h3 style="color: #FFEBCD;">Ventajas de usar MariaDB para este proyecto:</h3>
+                    <ul>
+                        <li>Compatible con MySQL (amplia documentación)</li>
+                        <li>Rendimiento optimizado para operaciones CRUD</li>
+                        <li>Soporte para restricciones de integridad</li>
+                        <li>Funciones avanzadas de manejo de fechas</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="conclusiones">
+                <h2 style="color: #FFEBCD; border-bottom-color: rgba(255, 235, 205, 0.5);">CONCLUSIONES</h2>
+                <p>Esta práctica demostró la implementación completa de una base de datos relacional, desde el diseño conceptual hasta la implementación física en MariaDB.</p>
+                
+                <h3>Logros alcanzados:</h3>
+                <ul>
+                    <li>Diseño correcto del modelo entidad-relación</li>
+                    <li>Conversión exitosa a modelo relacional normalizado</li>
+                    <li>Implementación práctica con restricciones de integridad</li>
+                    <li>Consultas SQL complejas con funciones de agregación</li>
+                    <li>Generación de reportes estadísticos útiles</li>
+                </ul>
+                
+                <h3>Aprendizajes clave:</h3>
+                <ul>
+                    <li>Importancia del diseño previo a la implementación</li>
+                    <li>Uso de restricciones para mantener la integridad de datos</li>
+                    <li>Ventajas del uso de alias en consultas SQL</li>
+                    <li>Potencial de las funciones de fecha en análisis de datos</li>
+                </ul>
+            </div>
+
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="#" class="download-btn">📥 Descargar Script SQL Completo</a>
+                <a href="#" class="download-btn">📊 Descargar Reporte en PDF</a>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2026 - PRÁCTICA N° 4 - Implementación de Base de Datos "Mascotas"</p>
+            <p>Gerard Sieveres | UNEXCA | Base de Datos | Tutor: Jean Parra</p>
+            <p>Fecha de generación: <span id="current-date"></span></p>
+        </footer>
+    </div>
+
+    <script>
+        // Mostrar fecha actual
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('es-ES', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+
+        // Animación para tablas
+        document.addEventListener('DOMContentLoaded', function() {
+            const tables = document.querySelectorAll('.results-table');
+            tables.forEach((table, index) => {
+                setTimeout(() => {
+                    table.style.opacity = '1';
+                    table.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+    </script>
+</body>
+</html>
